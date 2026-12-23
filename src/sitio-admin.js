@@ -362,7 +362,7 @@ export function crearAdminSitio({ cliente, esAdmin, obtenerProductos }) {
         generacion++;
         inicializado = false;
         sitio = null;
-        catalogo.hidden = false;
+        catalogo.hidden = true;
         for (const id of ['bloque-editor','menu-editor','sitio-preview-dialog']) if ($(id).open) $(id).close();
         await gestorPaginas.actualizarAcceso();
         return;

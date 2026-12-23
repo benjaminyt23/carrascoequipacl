@@ -63,7 +63,7 @@ app.innerHTML = `
     ${modo === 'admin' ? `<section id="login" class="panel login" hidden><span class="eyebrow">ACCESO DE ADMINISTRACIÓN</span><h2>Ingresa a tu panel</h2><p>Usa la cuenta que configuraste en Supabase.</p><form id="login-form"><label>Correo<input name="email" type="email" autocomplete="username" required></label><label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label><button class="primario" type="submit">Iniciar sesión</button></form></section>` : ''}
     ${modo === 'admin' ? '<section id="admin-sitio" hidden></section>' : ''}
     <section id="producto-pagina" hidden></section>
-    <section class="catalogo-publico" id="catalogo-publico">
+    <section class="catalogo-publico" id="catalogo-publico" ${modo === 'admin' ? 'hidden' : ''}>
     <section id="herramientas" class="herramientas"><label class="busqueda"><span>Buscar productos</span><input id="buscar" type="search" placeholder="Busca por producto, vehículo o año…"></label><div class="acciones"><button id="recargar" class="secundario">Actualizar</button>${modo === 'admin' ? `<button id="nuevo" class="primario" hidden>＋ Agregar producto</button><button id="salir" class="secundario" hidden>Cerrar sesión</button>` : ''}</div></section>
     <div class="resumen"><h2 id="lista-titulo">Nuestro catálogo</h2><span id="contador"></span></div>
     ${filtrosPublicos ? '<div class="filtros-catalogo"><label>Categoría<select id="filtro-categoria"><option value="">Todas las categorías</option></select></label><label>Vehículo<select id="filtro-vehiculo"><option value="">Todos los vehículos</option></select></label><label>Estado<select id="filtro-estado"><option value="">Todos los productos</option><option value="disponible">Disponibles</option><option value="destacado">Destacados</option><option value="nuevo">Nuevos</option><option value="oferta">Ofertas</option></select></label><button type="button" id="limpiar-filtros" class="secundario">Limpiar filtros</button></div>' : ''}
@@ -120,6 +120,8 @@ function actualizarVista() {
     $('login').hidden = administrador || !supabase;
     $('nuevo').hidden = !administrador;
     $('salir').hidden = !administrador;
+    $('catalogo-publico').hidden = !administrador;
+    if (!administrador) $('editor').close();
   }
   $('buscar').placeholder = admin && administrador ? 'Busca por código, producto, vehículo o año…' : 'Busca por producto, vehículo o año…';
   $('lista-titulo').textContent = esInicio ? 'Productos destacados' : admin && administrador ? 'Todos los productos' : sitioPublico?.config.titulo_catalogo ?? 'Nuestro catálogo';
@@ -228,15 +230,18 @@ async function cargarProductos() {
   }
 }
 async function revisarAdministrador() {
-  const { data: { session }, error } = await supabase.auth.getSession();
   administrador = false;
-  if (error) avisar(explicarError(error), true);
-  if (session) {
-    const { data, error: permisoError } = await supabase.from('administradores').select('user_id').eq('user_id', session.user.id).maybeSingle();
+  actualizarVista();
+  // Valida la identidad contra Auth; no confía solo en la sesión local.
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (error && error.name !== 'AuthSessionMissingError') avisar(explicarError(error), true);
+  if (user && !error) {
+    const { data, error: permisoError } = await supabase.from('administradores').select('user_id').eq('user_id', user.id).maybeSingle();
     administrador = !!data && !permisoError;
+    if (administrador) $('salir').textContent = `Cerrar sesión (${user.email || 'mi cuenta'})`;
     if (!administrador) {
       await supabase.auth.signOut();
-      avisar('Esta cuenta no está autorizada. Agrega su UUID en la tabla administradores de Supabase.', true);
+      avisar('Esta cuenta no tiene permiso para administrar el sitio.', true);
     }
   }
   actualizarVista();
@@ -407,8 +412,8 @@ if (!supabase) {
   if (loading) mostrarErrorInicial();
 } else {
   // No hacemos consultas dentro del callback de Auth para evitar bloqueos.
-  supabase.auth.onAuthStateChange((evento) => {
-    if (evento === 'SIGNED_OUT') { administrador = false; actualizarVista(); }
+  supabase.auth.onAuthStateChange((evento, sesion) => {
+    if (evento === 'SIGNED_OUT' || !sesion) { administrador = false; actualizarVista(); }
   });
   if (modo === 'admin') await revisarAdministrador();
   if (modo === 'admin') {
