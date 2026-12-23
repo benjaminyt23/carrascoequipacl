@@ -1,4 +1,41 @@
 /* Carrasco: superficies de grafito, acentos de precisión y paneles de contraste. */
+/* Tema del administrador: aislado de la web pública y de los iframes de preview. */
+.admin-carrasco {
+  color:#f4f4f5;color-scheme:dark;
+  background:radial-gradient(ellipse at 100% 0,#d92d3612,transparent 38%),#101114;
+  --admin-superficie:#1b1d22;--admin-borde:#ffffff1c;--admin-suave:#b6b8c2;
+}
+.admin-carrasco :is(.panel,.herramientas,.admin-barra,dialog,.producto,.cms-preview-card) {
+  background:radial-gradient(ellipse at 100% 0,#d92d360b,transparent 65%),var(--admin-superficie);
+  color:#f4f4f5;border-color:var(--admin-borde);box-shadow:0 12px 36px #0002;
+}
+.admin-carrasco :is(.cms-pagina-fila,.cms-bloque-fila) { background:#202229;color:#f4f4f5;border-color:var(--admin-borde); }
+.admin-carrasco :is(input,textarea,select) { background:#121418;color:#f4f4f5;border-color:#ffffff28; }
+.admin-carrasco input::placeholder,.admin-carrasco textarea::placeholder { color:#a0a3af;opacity:1; }
+.admin-carrasco input[type=checkbox],.admin-carrasco input[type=range] { accent-color:#ef4b55; }
+.admin-carrasco :is(button,a,input,textarea,select):focus-visible { outline:2px solid #ff777e;outline-offset:3px; }
+.admin-carrasco .primario,.admin-carrasco .admin-barra .activo,.admin-carrasco .cms-dispositivos button[aria-pressed=true] {
+  background:linear-gradient(115deg,#d92d36,#b91f2a);border-color:#ef4b5555;color:#fff;
+}
+.admin-carrasco .primario:hover,.admin-carrasco .admin-barra .activo:hover { background:#eb3944;box-shadow:0 6px 22px #d92d3633; }
+.admin-carrasco .secundario { background:#ffffff05;color:#ececf1;border-color:#ffffff24; }
+.admin-carrasco .secundario:hover { background:#ffffff0e;border-color:#ff646466; }
+.admin-carrasco .eliminar { background:#ed3d4a0b;color:#ff939a;border-color:#ff64643d; }
+.admin-carrasco .eliminar:hover { background:#ed3d4a20; }
+.admin-carrasco :is(.ayuda,.cms-ayuda,.cms-preview-note,.cms-url,.resumen span,.fila-editor small,.cms-pagina-fila small,.cms-bloque-fila small,.foto-controles p,.anos,.descripcion,.instalacion p) { color:var(--admin-suave); }
+.admin-carrasco .eyebrow { color:#ff777e; }
+.admin-carrasco :is(.dialog-header,.dialog-footer,.fila-editor,.editor-visual-grupo,.opciones-bloque,.instalacion) { border-color:var(--admin-borde); }
+.admin-carrasco :is(.preview-foto,.foto,#destacados-lista) { background:#121418;border-color:var(--admin-borde); }
+.admin-carrasco .preview-dialog iframe { background:#101114;border-color:var(--admin-borde); }
+.admin-carrasco .precio { color:#fff; }
+.admin-carrasco .vehiculo { color:#ff939a; }
+.admin-carrasco .sin-foto { color:#9295a3; }
+.admin-carrasco .vacio { color:var(--admin-suave);border-color:var(--admin-borde); }
+.admin-carrasco .cms-preview-error,.admin-carrasco .error { color:#ffadb3; }
+.admin-carrasco .admin-barra nav { min-width:0; }
+.admin-carrasco #admin-sesion { min-width:0;max-width:100%; }
+.admin-carrasco #salir { max-width:100%;overflow-wrap:anywhere; }
+@media(max-width:650px) { .admin-carrasco .admin-barra { flex-direction:column;align-items:stretch; }.admin-carrasco .admin-barra nav button { flex:1 1 auto; } }
 html.modo-admin:root { background:#101114; }
 .admin-carrasco { --color-botones:#d92d36; background:#101114;min-height:100vh; }
 .admin-carrasco> #app { min-height:100vh; }
@@ -79,7 +116,7 @@ html.modo-admin:root { background:#101114; }
 .cms-separador { border:0;border-top:1px solid var(--bloque-borde,#ffffff22);margin:var(--bloque-padding,24px) 0; }.cms-espaciador { height:var(--bloque-altura,64px); }
 .bloque-imagen-sola .bloque-imagen { width:100%;max-height:700px;object-fit:cover; }.form-contacto { max-width:700px;display:grid;gap:20px;margin-top:24px; }.pagina-no-disponible { padding:80px 0; }
 .menu-dropdown { position:relative;color:inherit; }.menu-dropdown>summary { display:flex;gap:14px;align-items:center;list-style:none;cursor:pointer;font-size:12px;padding:14px; }.menu-dropdown>summary::-webkit-details-marker { display:none; }.menu-submenu { position:absolute;top:100%;left:0;min-width:225px;padding:12px;background:var(--color-encabezado);border:1px solid #ffffff20;box-shadow:0 20px 50px #0005;border-radius:10px;z-index:45; }.menu-submenu .nav { display:flex;white-space:normal; }.menu-submenu .menu-dropdown>summary { padding:12px; }.menu-submenu .menu-submenu { top:0;left:100%; }.menu-icono { margin-right:7px; }.footer-superior .menu-submenu { position:static;box-shadow:none; }.footer-superior .menu-dropdown>summary { padding-left:0; }
-/* El editor conserva su fondo claro, con acentos Carrasco y controles legibles. */
+/* Estructura del editor; el tema del administrador se aplica por separado. */
 .cms-cabecera,.cms-dispositivos,.cms-acciones { display:flex;gap:10px;flex-wrap:wrap;align-items:center; }.cms-cabecera { justify-content:space-between;margin-bottom:24px; }.cms-editor-layout { display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,.95fr);gap:24px;align-items:start; }.cms-paginas-lista { display:grid;gap:12px; }.cms-pagina-fila { display:flex;gap:12px;justify-content:space-between;align-items:center;padding:16px;border:1px solid #d6d8de;border-radius:10px;background:#fff; }.cms-pagina-fila small { display:block;overflow-wrap:anywhere; }.cms-pagina-fila .acciones { flex-wrap:wrap; }.cms-editor-meta fieldset { border:0;padding:0;margin:0; }.cms-editor-meta { margin:24px 0; }.cms-editor-meta .form-grid { gap:16px; }.cms-bloques-lista { display:grid;gap:12px;margin:20px 0; }.cms-bloque-fila { display:flex;gap:12px;align-items:center;justify-content:space-between;padding:16px;border:1px solid #d6d8de;border-radius:10px;background:#fff;cursor:grab; }.cms-bloque-fila .acciones { flex-wrap:wrap; }.cms-bloque-fila.sobre { outline:2px dashed #d92d36; }.cms-bloque-fila.arrastrando { opacity:.4; }
 .cms-preview-card { position:sticky;top:120px;padding:18px;background:#eceef2;border:1px solid #d6d8de;border-radius:14px;min-width:0; }.cms-preview-card h3 { margin:0 0 12px; }.cms-preview-stage { position:relative;overflow:hidden;margin-top:16px;min-height:260px; }.cms-preview-dispositivo { position:absolute;top:0;transform-origin:top left;background:#101114;overflow:hidden;border:1px solid #34363e;border-radius:12px;box-shadow:0 16px 50px #0003; }.cms-preview-dispositivo[data-device=celular] { padding:12px;border-radius:32px; }.cms-preview-dispositivo[data-device=celular]:before { content:'';display:block;width:55px;height:5px;background:#373941;border-radius:10px;margin:0 auto 9px; }.cms-preview-dispositivo iframe { display:block;border:0;width:100%;height:760px;background:#101114; }.cms-preview-dispositivo[data-device=celular] iframe { border-radius:20px;height:720px; }.cms-dispositivos button { padding:10px 12px; }.cms-dispositivos button[aria-pressed=true] { background:#d92d36;color:#fff;border-color:#d92d36; }.cms-preview-note { font-size:12px;margin-top:12px;color:#515665; }
 .cms-bloque-dialog { width:min(850px,95vw); }.cms-bloque-dialog fieldset { border:0;padding:0; }.cms-bloque-dialog details { padding:18px;border:1px solid #d6d8de;border-radius:10px;margin:22px 0; }.cms-bloque-dialog summary { cursor:pointer;font-weight:700; }.cms-ayuda { font-size:13px;color:#515665;line-height:1.7; }.cms-url { color:#a3202d;font-size:13px;overflow-wrap:anywhere; }.cms-preview-full .cms-preview-card { position:relative;top:auto; }.cms-preview-full { max-width:1250px; }
