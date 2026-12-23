@@ -16,6 +16,8 @@ let productos = [];
 let administrador = false;
 // La ruta decide la vista; no hay enlaces públicos hacia administración.
 const modo = /^\/admin\/?$/.test(window.location.pathname) ? 'admin' : 'catalogo';
+document.body.classList.toggle('admin-carrasco', modo === 'admin');
+document.documentElement.classList.toggle('modo-admin', modo === 'admin');
 // El catálogo público solo se muestra cuando termina toda la carga inicial.
 let loading = modo !== 'admin';
 function mostrarAplicacion() {
@@ -57,7 +59,7 @@ const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, caracter => ({ 
 app.innerHTML = `
   <header><a class="marca" href="/" aria-label="Carrasco Equipamiento, inicio"><span class="simbolo">CE</span><span>CARRASCO<span class="marca-sub">EQUIPAMIENTO</span></span></a><nav aria-label="Principal"><button id="catalogo" class="nav activo">Catálogo</button></nav></header>
   <main>
-    <section class="intro"><div><span class="eyebrow">EQUIPA TU PRÓXIMO CAMINO</span><h1 id="titulo">Productos para tu vehículo.</h1><p id="subtitulo">Encuentra accesorios, compatibilidad y detalles de instalación en un solo lugar.</p></div></section>
+    <section class="intro ${modo === 'admin' ? 'admin-bienvenida' : ''}"><div class="admin-bienvenida-texto"><span class="eyebrow">${modo === 'admin' ? 'CARRASCO / MI ESPACIO' : 'EQUIPA TU PRÓXIMO CAMINO'}</span><h1 id="titulo">${modo === 'admin' ? 'Tu marca. Tu próxima ruta.' : 'Productos para tu vehículo.'}</h1><p id="subtitulo">${modo === 'admin' ? 'Dale vida a tu catálogo y crea una experiencia que lleve tu sello.' : 'Encuentra accesorios, compatibilidad y detalles de instalación en un solo lugar.'}</p>${modo === 'admin' ? '<div class="admin-bienvenida-acciones"><a class="primario" id="admin-bienvenida-acceso" href="#login">Entrar a mi espacio <span aria-hidden="true">↗</span></a><a class="admin-ver-web" href="/" target="_blank" rel="noopener noreferrer">Ver mi web <span aria-hidden="true">↗</span></a></div>' : ''}</div>${modo === 'admin' ? '<div class="admin-bienvenida-detalle" aria-hidden="true"><span class="admin-monograma">CE<span>↗</span></span><span class="admin-firma">EQUIPA · CREA · CONECTA</span></div>' : ''}</section>
     <div id="configuracion" class="aviso" hidden>Falta configurar Supabase. Copia <strong>.env.example</strong> como <strong>.env</strong>, completa las dos variables y reinicia el servidor. La guía está en README.md.</div>
     <div id="mensaje" role="status" aria-live="polite" hidden></div>
     ${modo === 'admin' ? `<section id="login" class="panel login" hidden><span class="eyebrow">ACCESO DE ADMINISTRACIÓN</span><h2>Ingresa a tu panel</h2><p>Usa la cuenta que configuraste en Supabase.</p><form id="login-form"><label>Correo<input name="email" type="email" autocomplete="username" required></label><label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label><button class="primario" type="submit">Iniciar sesión</button></form></section>` : ''}
@@ -112,11 +114,13 @@ function explicarError(error) {
 function actualizarVista() {
   const admin = modo === 'admin';
   if (admin || !sitioPublico) {
-    $('titulo').textContent = admin ? 'Tu catálogo, bajo control.' : 'Productos para tu vehículo.';
-    $('subtitulo').textContent = admin ? 'Administra productos, precios y stock. Cada cambio se guarda en Supabase.' : 'Encuentra accesorios, compatibilidad y detalles de instalación en un solo lugar.';
+    $('titulo').textContent = admin ? (administrador ? 'Tu marca. Tu próxima ruta.' : 'Todo empieza contigo.') : 'Productos para tu vehículo.';
+    $('subtitulo').textContent = admin ? (administrador ? 'Dale vida a tu catálogo, renueva tu web y prepara lo que viene para Carrasco Equipamiento.' : 'Entra a tu espacio privado y dale tu sello a cada detalle de Carrasco Equipamiento.') : 'Encuentra accesorios, compatibilidad y detalles de instalación en un solo lugar.';
     $('catalogo')?.classList.toggle('activo', !admin);
   }
   if (admin) {
+    $('admin-bienvenida-acceso').href = administrador ? '#admin-sitio' : '#login';
+    $('admin-bienvenida-acceso').innerHTML = administrador ? 'Explorar mi panel <span aria-hidden="true">↗</span>' : 'Entrar a mi espacio <span aria-hidden="true">↗</span>';
     $('login').hidden = administrador || !supabase;
     $('nuevo').hidden = !administrador;
     $('salir').hidden = !administrador;

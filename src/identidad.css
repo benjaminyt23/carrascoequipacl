@@ -1,4 +1,29 @@
 /* Carrasco: superficies de grafito, acentos de precisión y paneles de contraste. */
+html.modo-admin:root { background:#101114; }
+.admin-carrasco { --color-botones:#d92d36; background:#101114;min-height:100vh; }
+.admin-carrasco> #app { min-height:100vh; }
+.admin-carrasco header { background:#101114;border-color:#ffffff18; }
+.admin-carrasco header .marca { color:#fafafa; }
+.admin-carrasco .simbolo { background:#d92d36;color:#fff;border-radius:4px; }
+.admin-carrasco header .nav { color:#d9d9df; }
+.admin-carrasco .admin-bienvenida { position:relative;isolation:isolate;overflow:hidden;background:#101114;border:1px solid #ffffff15;border-radius:14px;margin:30px 0;padding:clamp(28px,5vw,64px);color:#fafafa; }
+.admin-bienvenida-texto { position:relative;z-index:1;max-width:700px;min-width:0; }
+.admin-bienvenida .eyebrow { color:#ff6464; }
+.admin-bienvenida h1 { font-size:clamp(32px,4.5vw,62px);line-height:1.08;max-width:620px;text-wrap:balance; }
+.admin-carrasco .admin-bienvenida p { color:#c7c8ce;max-width:560px; }
+.admin-bienvenida-acciones { display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:28px; }
+.admin-carrasco .admin-bienvenida .primario { display:inline-flex;gap:24px;background:#d92d36;border-color:#e34e56;color:#fff;text-decoration:none;transition:background .2s,box-shadow .2s; }
+.admin-carrasco .admin-bienvenida .primario:hover { background:#ef3943;box-shadow:0 8px 28px #d92d3638; }
+.admin-ver-web { color:#e9e9ed;text-decoration:none;font-size:13px;border-bottom:1px solid #ffffff45;padding:8px 0; }
+.admin-ver-web:hover { color:#ff777e;border-color:currentColor; }
+.admin-bienvenida-detalle { position:relative;z-index:1;display:grid;gap:26px;justify-items:center;flex-shrink:0; }
+.admin-monograma { display:flex;align-items:start;gap:8px;font-family:Manrope,sans-serif;font-size:clamp(45px,7vw,90px);font-weight:800;font-style:italic;letter-spacing:-6px;color:#ffffffd9; }
+.admin-monograma>span { font-size:30px;color:#ff6464;letter-spacing:0; }
+.admin-firma { font-size:9px;letter-spacing:2px;color:#a8a8b2; }
+.admin-carrasco .catalogo-publico>.resumen { color:#f4f4f5; }
+.admin-carrasco main { padding-bottom:40px; }
+.admin-carrasco :is(#login,#admin-sitio,#catalogo-publico) { scroll-margin-top:24px; }
+@media(max-width:650px) { .admin-bienvenida-detalle { display:none; }.admin-carrasco .admin-bienvenida { margin:20px 0;padding:30px 24px; }.admin-bienvenida-acciones { gap:16px; }.admin-carrasco header .marca { font-size:12px;letter-spacing:1px; } }
 .identidad-carrasco { background:var(--color-fondo,#101114);color:var(--color-texto,#f4f4f5); }
 .identidad-carrasco main { max-width:1560px; }
 .identidad-carrasco :is(h1,h2,h3) { color:inherit; }
@@ -10,7 +35,7 @@
 .identidad-carrasco .primario:hover { background:color-mix(in srgb,var(--color-botones) 90%,white);box-shadow:0 8px 28px color-mix(in srgb,var(--color-botones) 30%,transparent)!important; }
 .identidad-carrasco .secundario { color:inherit;background:#ffffff05; }
 .identidad-carrasco .hero-premium { background:var(--hero-color);border:1px solid #ffffff12;border-radius:8px!important; }
-.identidad-carrasco .hero-premium:before { content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 85% 20%,color-mix(in srgb,var(--color-botones) 22%,transparent),transparent 50%),repeating-linear-gradient(120deg,transparent 0 100px,#ffffff03 101px 102px);pointer-events:none; }
+.identidad-carrasco .hero-premium:before,.admin-carrasco .admin-bienvenida:before { content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 85% 20%,color-mix(in srgb,var(--color-botones) 22%,transparent),transparent 50%),repeating-linear-gradient(120deg,transparent 0 100px,#ffffff03 101px 102px);pointer-events:none; }
 .identidad-carrasco .hero-premium .eyebrow { color:var(--color-secundario); }
 .identidad-carrasco .hero-premium h1 { color:#fff; }
 .identidad-carrasco .hero-premium :is(.hero-subtitulo,.portada-texto>p) { color:#c7c8ce; }
