@@ -2,7 +2,30 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
-import { emisorPredeterminado, referenciaDocumento } from '../src/documentos-datos.js';
+import { emisorPredeterminado, referenciaDocumento, mensajeErrorDocumentos, validarEmisor, validarDocumento, EMISOR_DOCUMENTOS } from '../src/documentos-datos.js';
+
+test('Emisor antiguo de documentos y configuración pasa a Maribel sin perder contactos ni alterar otras razones sociales',()=>{
+  const anterior={nombre:'CARRASCO EQUIPAMIENTO',telefono:'+56946162090',correo:'contacto@example.com',rut:'RUT conservado',logo:'https://example.com/logo.png'};
+  const corregido=validarEmisor(anterior);
+  assert.equal(corregido.nombre,EMISOR_DOCUMENTOS.nombre);assert.equal(corregido.giro,EMISOR_DOCUMENTOS.giro);assert.equal(corregido.direccion,EMISOR_DOCUMENTOS.direccion);
+  for(const k of ['telefono','correo','rut','logo'])assert.equal(corregido[k],anterior[k]);
+  assert.equal(anterior.nombre,'CARRASCO EQUIPAMIENTO');
+  assert.equal(emisorPredeterminado({},anterior).nombre,EMISOR_DOCUMENTOS.nombre);
+  const distinto={nombre:'Otra razón social',giro:'Otro giro',direccion:'Otra dirección'};
+  const validado=validarEmisor(distinto);for(const k of Object.keys(distinto))assert.equal(validado[k],distinto[k]);
+  const documento={tipo:'cotizacion',fecha:'2026-12-23',cliente:'Cliente de prueba',emisor:anterior,items:[{descripcion:'Producto',cantidad:1,precio:50000}]};
+  assert.equal(validarDocumento(documento).emisor.nombre,EMISOR_DOCUMENTOS.nombre);
+  assert.equal(validarEmisor(corregido).nombre,EMISOR_DOCUMENTOS.nombre);
+});
+
+test('Solo pide el SQL pendiente y distingue permisos y errores ajenos a la numeración',()=>{
+  const mensaje=mensajeErrorDocumentos({code:'42703',message:'column documentos_internos.numero does not exist'});
+  assert.match(mensaje,/únicamente supabase\/numeracion-documentos.sql/);
+  assert.ok(!mensaje.includes('después de documentos-internos'));
+  assert.match(mensajeErrorDocumentos({code:'PGRST205',message:"Could not find the table public.configuracion_documentos"}),/configuración privada/);
+  assert.match(mensajeErrorDocumentos({code:'42501',message:'permission denied'}),/cuenta administradora/);
+  assert.equal(mensajeErrorDocumentos({code:'42703',message:'column otra_columna does not exist'}),'column otra_columna does not exist');
+});
 
 test('Referencia conserva el cero; emisor documental no modifica el nombre público',()=>{
   assert.equal(referenciaDocumento(0),'0');assert.equal(referenciaDocumento(1),'1');

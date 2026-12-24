@@ -20,7 +20,7 @@ La segunda migración agrega `numero` a `documentos_internos`, un contador priva
 
 El emisor inicial es **MARIBEL ANDREA CHAVARRIA CABRERA**, giro **COMPRA Y VENTA E INSTALACIONES DE ALARMAS Y ACCESORIOS DE AUTO**, dirección **BALMACEDA 3275 - LA SERENA**. Abre **Datos del negocio que aparecerán en el PDF** para revisar nombre, RUT, giro, dirección, correo, teléfono y URL del logo. El RUT no se completa automáticamente. Los contactos y logo pueden completarse desde la configuración del sitio si no hay otros guardados.
 
-Los cambios en esos campos se aplican al documento actual. **Guardar emisor para nuevos documentos** conserva los valores predeterminados en `configuracion_documentos`, sin modificar la web. Un documento anterior mantiene su copia: para reemplazarla, ábrelo, pulsa **Usar datos predeterminados de Maribel** y guarda el documento.
+Los cambios en esos campos se aplican al documento actual. **Guardar emisor para nuevos documentos** conserva los valores predeterminados en `configuracion_documentos`, sin modificar la web. Al abrir un documento antiguo cuyo emisor era la marca genérica Carrasco Equipamiento / Carrasco Equipa, se corrigen automáticamente nombre, giro y dirección a los de Maribel, conservando RUT, contacto y logo. Se indica que debes guardar la corrección; el número del documento no cambia. Los documentos con otra razón social específica se conservan. Para otros cambios puedes usar **Usar datos predeterminados de Maribel** y guardar.
 
 El logo admite imágenes HTTPS PNG/JPEG/WEBP de hasta 5 MB cuyo servidor permita la descarga desde el navegador (CORS). Si no carga, aparece una marca textual CE. No se recorta el logo: conserva sus proporciones.
 

@@ -1,5 +1,5 @@
 import { escapar as e } from './sitio-datos.js';
-import { validarDocumento, validarEmisor, emisorPredeterminado, referenciaDocumento, dineroDocumento as dinero } from './documentos-datos.js';
+import { validarDocumento, validarEmisor, emisorPredeterminado, referenciaDocumento, mensajeErrorDocumentos, dineroDocumento as dinero } from './documentos-datos.js';
 
 const fechaHoy=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 const campo=(nombre,titulo,tipo='text')=>`<label>${titulo}<input name="${nombre}" type="${tipo}" ${['cliente','fecha'].includes(nombre)?'required':''}></label>`;
@@ -42,7 +42,7 @@ export function crearDocumentosAdmin({raiz,cliente,esAdmin,obtenerProductos,obte
   async function operar(fn) {
     if(ocupado||!esAdmin()) return;ocupado=true;
     raiz.querySelectorAll('button').forEach(b=>b.disabled=true);
-    try {await fn();}catch(error){if(esAdmin()) estado(['42P01','42703','PGRST204','PGRST205'].includes(error.code)?'Falta actualizar las tablas: ejecuta supabase/numeracion-documentos.sql después de documentos-internos.sql en SQL Editor.':error.message||'No se pudo completar la operación.',true);}
+    try {await fn();}catch(error){if(esAdmin()) estado(mensajeErrorDocumentos(error),true);}
     finally {ocupado=false;raiz.querySelectorAll('button').forEach(b=>b.disabled=false);}
   }
   form.addEventListener('input',event=>{
@@ -72,7 +72,7 @@ export function crearDocumentosAdmin({raiz,cliente,esAdmin,obtenerProductos,obte
     if(b.dataset.abrirDoc){
       if(sucio&&!confirm('Hay cambios sin guardar. ¿Descartarlos y abrir otro documento?')) return;
       const fila=historial.find(d=>d.id===b.dataset.abrirDoc);if(!fila) return;
-      try {const d=validarDocumento(fila.datos);reset();id=fila.id;numero=fila.numero;llenarEmisor(d.emisor);items=d.items;Object.entries(d).forEach(([k,v])=>{if(form.elements[k]&&typeof v!=='object') {if(k==='agregar_iva') form.elements[k].checked=v;else form.elements[k].value=v;}});pintarItems();estado(`Documento guardado · ${referenciaDocumento(numero)}`);}catch(error){estado(error.message,true);}return;
+      try {const d=validarDocumento(fila.datos);reset();id=fila.id;numero=fila.numero;llenarEmisor(d.emisor);items=d.items;Object.entries(d).forEach(([k,v])=>{if(form.elements[k]&&typeof v!=='object') {if(k==='agregar_iva') form.elements[k].checked=v;else form.elements[k].value=v;}});sucio=['nombre','giro','direccion'].some(k=>(fila.datos.emisor?.[k]||'')!==d.emisor[k]);pintarItems();estado(sucio?`Emisor corregido a Maribel. Guarda para actualizar el documento N° ${referenciaDocumento(numero)}.`:`Documento guardado · ${referenciaDocumento(numero)}`);}catch(error){estado(error.message,true);}return;
     }
     if(b.dataset.doc==='nuevo'){if(!sucio||confirm('¿Descartar los cambios sin guardar?')) reset();}
     if(b.dataset.doc==='historial') void operar(cargar);

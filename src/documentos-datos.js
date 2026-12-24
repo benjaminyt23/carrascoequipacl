@@ -1,8 +1,21 @@
 export const dineroDocumento=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n);
 const texto=(v,max=500)=>String(v??'').trim().slice(0,max);
+export function mensajeErrorDocumentos(error) {
+  const mensaje=String(error?.message||'');
+  if(['42703','PGRST204'].includes(error?.code)&&/numero/i.test(mensaje)) return 'La numeración todavía no está activada en Supabase: falta la columna numero. Ejecuta únicamente supabase/numeracion-documentos.sql, completo, en SQL Editor.';
+  if(['42P01','PGRST205'].includes(error?.code)&&/configuracion_documentos/i.test(mensaje)) return 'Falta la configuración privada del emisor en Supabase. La crea supabase/numeracion-documentos.sql. No necesitas repetir documentos-internos.sql.';
+  if(['42P01','PGRST205'].includes(error?.code)&&/documentos_internos/i.test(mensaje)) return 'Todavía no existe el historial de documentos. Ejecuta documentos-internos.sql y después numeracion-documentos.sql en SQL Editor.';
+  if(error?.code==='42501') return 'Tu cuenta no tiene permiso para esta operación. Vuelve a iniciar sesión con tu cuenta administradora.';
+  return mensaje||'No se pudo completar la operación. Comprueba tu conexión y vuelve a intentarlo.';
+}
 export const EMISOR_DOCUMENTOS={nombre:'MARIBEL ANDREA CHAVARRIA CABRERA',giro:'COMPRA Y VENTA E INSTALACIONES DE ALARMAS Y ACCESORIOS DE AUTO',direccion:'BALMACEDA 3275 - LA SERENA'};
 export function validarEmisor(datos={}) {
-  return {nombre:texto(datos.nombre,180)||EMISOR_DOCUMENTOS.nombre,rut:texto(datos.rut,30),giro:texto(datos.giro,180),logo:texto(datos.logo,2000),direccion:texto(datos.direccion,300),telefono:texto(datos.telefono,60),correo:texto(datos.correo,180)};
+  const nombre=texto(datos.nombre,180);
+  const normalizado=nombre.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  // Corrige las copias antiguas que usaban la marca pública como razón social.
+  const antiguo=!nombre||['CARRASCOEQUIPAMIENTO','CARRASCOEQUIPA','CARRASCOEQUIPAACCESORIOS'].includes(normalizado);
+  const maribel=antiguo||normalizado==='MARIBELANDREACHAVARRIACABRERA';
+  return {nombre:antiguo?EMISOR_DOCUMENTOS.nombre:nombre,rut:texto(datos.rut,30),giro:antiguo?EMISOR_DOCUMENTOS.giro:texto(datos.giro,180)||(maribel?EMISOR_DOCUMENTOS.giro:''),logo:texto(datos.logo,2000),direccion:antiguo?EMISOR_DOCUMENTOS.direccion:texto(datos.direccion,300)||(maribel?EMISOR_DOCUMENTOS.direccion:''),telefono:texto(datos.telefono,60),correo:texto(datos.correo,180)};
 }
 export function emisorPredeterminado(sitio={},guardado={}) {return validarEmisor({telefono:sitio.telefono,correo:sitio.correo,logo:sitio.logo,...EMISOR_DOCUMENTOS,...guardado});}
 export function referenciaDocumento(numero,borrador=false) {
