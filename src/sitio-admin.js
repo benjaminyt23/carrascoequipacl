@@ -2,6 +2,7 @@ import { cargarSitio, escapar as e, TIPOS_BLOQUE, COLORES, validarConfiguracion,
 import { subirFoto } from './fotos.js';
 import { OPCIONES_VISUALES, visualConfig, validarVisual } from './visual.js';
 import { crearAdminPaginas } from './paginas-admin.js';
+import { crearDocumentosAdmin } from './documentos-admin.js';
 
 const camposGenerales = {
   nombre_negocio: 'Nombre del negocio', lema: 'Lema / texto superior', texto_principal: 'Texto principal',
@@ -56,12 +57,23 @@ export function crearAdminSitio({ cliente, esAdmin, obtenerProductos }) {
   let generacion = 0;
   let arrastrado = null;
   let gestorPaginas=null;
+  let area='web';
   const paneles = { productos: 'Productos', paginas:'Páginas', vista:'Vista previa', configuracion: 'Configuración del sitio', hero:'Hero / portada', apariencia: 'Apariencia', animaciones:'Animaciones e intro', bloques: 'Archivo de bloques', menu: 'Menú adicional', contacto: 'Contacto y ubicación' };
   raiz.innerHTML = `<div class="admin-barra"><nav aria-label="Secciones de administración">${Object.entries(paneles).map(([id,titulo]) => `<button class="secundario" data-panel="${id}">${titulo}</button>`).join('')}</nav><div id="admin-sesion"></div></div><div id="sitio-aviso" role="status" aria-live="polite" hidden></div><div class="admin-acciones"><button id="sitio-recargar" class="secundario">Actualizar configuración</button><button id="sitio-preview" class="secundario" disabled>Vista previa sin guardar</button><a class="secundario" href="/" target="_blank" rel="noopener">Abrir web pública</a></div><div id="sitio-paneles"></div>
     <dialog id="bloque-editor"><form id="bloque-form"><h2 id="bloque-editor-titulo">Crear bloque</h2><fieldset><label>Tipo<select name="tipo">${Object.entries(TIPOS_BLOQUE).map(([valor,titulo]) => `<option value="${valor}">${titulo}</option>`).join('')}</select></label><div class="form-grid">${opcionesFormulario(camposBloque,{ orden: 0 })}</div><label><input name="visible" type="checkbox" checked> Visible en la web</label><div id="galeria-campos"><label>Fotografías de galería (una URL por línea)<textarea name="galeria" rows="4"></textarea></label><div class="subida-sitio"><button type="button" class="secundario" data-elegir-imagen="galeria">Añadir foto a galería</button><input data-media="galeria" type="file" accept=".jpg,.jpeg,.png,.webp" hidden></div></div>${opcionesBloqueHtml}<div id="destacados-campos"><p>Selecciona los productos que quieres destacar. Sus datos se leen del catálogo.</p><div id="destacados-lista"></div></div></fieldset><p class="ayuda">El identificador crea el enlace #identificador. Usa letras minúsculas y guiones. Las secciones ocultas no aparecen en la web.</p><div class="dialog-footer"><button type="button" data-cancelar="bloque-editor" class="secundario">Cancelar</button><button type="button" data-preview class="secundario">Vista previa</button><button class="primario">Guardar bloque</button></div><p class="form-aviso" role="status"></p></form></dialog>
     <dialog id="menu-editor"><form id="menu-form"><h2>Opción del menú</h2><fieldset>${opcionesFormulario({ nombre:'Nombre', enlace:'Enlace (ej. #catalogo, #quienes-somos o https://…)', orden:'Orden' },{ orden:0 })}<label><input type="checkbox" name="visible" checked> Visible</label></fieldset><p class="ayuda" id="menu-anclas"></p><div class="dialog-footer"><button type="button" data-cancelar="menu-editor" class="secundario">Cancelar</button><button type="button" data-preview class="secundario">Vista previa</button><button class="primario">Guardar opción</button></div><p class="form-aviso" role="status"></p></form></dialog>
     <dialog id="sitio-preview-dialog" class="preview-dialog"><div class="dialog-header"><h2>Vista previa · Cambios sin guardar</h2><button type="button" id="preview-cerrar" class="secundario">Cerrar</button></div><label>Ancho de vista<select id="preview-ancho"><option value="100%">Escritorio</option><option value="768px">Tablet</option><option value="390px">Celular</option></select></label><iframe id="sitio-iframe" title="Vista previa de la página pública" sandbox="allow-same-origin allow-scripts"></iframe><small>Vista de contenido y colores. Vista local con animaciones. Los enlaces externos no se abren y no se guarda nada en Supabase.</small></dialog>`;
   const $ = id => document.getElementById(id);
+  const areas=document.createElement('nav');areas.className='admin-areas';areas.setAttribute('aria-label','Áreas del administrador');
+  areas.innerHTML='<button class="secundario" type="button" data-area="web" aria-pressed="true">Editar web</button><button class="secundario" type="button" data-area="documentos" aria-pressed="false">Cotizaciones y documentos</button>';
+  raiz.prepend(areas);
+  const documentosRaiz=document.createElement('div');documentosRaiz.hidden=true;raiz.append(documentosRaiz);
+  const gestorDocumentos=crearDocumentosAdmin({raiz:documentosRaiz,cliente,esAdmin,obtenerProductos,obtenerConfiguracion:()=>sitio?.config});
+  areas.addEventListener('click',event=>{
+    const boton=event.target.closest('[data-area]');if(!boton||!esAdmin())return;
+    area=boton.dataset.area;cambiarPanel(seleccionado);
+    if(area==='documentos')void gestorDocumentos.abrir();
+  });
   const panelPaginas=document.createElement('div');panelPaginas.id='cms-paneles';raiz.append(panelPaginas);
   gestorPaginas=crearAdminPaginas({raiz:panelPaginas,cliente,esAdmin,obtenerProductos,obtenerSitioBorrador:()=>{
     if(!sitio) return null;
@@ -77,9 +89,14 @@ export function crearAdminSitio({ cliente, esAdmin, obtenerProductos }) {
   }
   function cambiarPanel(panel) {
     seleccionado = panel;
-    catalogo.hidden = esAdmin() && panel !== 'productos';
+    const editando=area==='web';
+    areas.querySelectorAll('[data-area]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.area===area)));
+    documentosRaiz.hidden=editando;
+    raiz.querySelector('.admin-barra nav').hidden=!editando;
+    raiz.querySelector('.admin-acciones').hidden=!editando;
+    catalogo.hidden = !esAdmin() || !editando || panel !== 'productos';
     raiz.querySelectorAll('[data-panel]').forEach(b => { b.classList.toggle('activo', b.dataset.panel === panel); b.setAttribute('aria-pressed', String(b.dataset.panel === panel)); });
-    raiz.querySelectorAll('[data-pane]').forEach(el => { el.hidden = el.dataset.pane !== panel; });
+    raiz.querySelectorAll('[data-pane]').forEach(el => { el.hidden = !editando || el.dataset.pane !== panel; });
   }
   function crearFormulario(id, titulo, contenido) {
     return `<section data-pane="${id}" class="panel"><h2>${titulo}</h2><form data-config="${id}"><fieldset class="form-grid">${contenido}</fieldset><div class="dialog-footer"><button type="button" data-preview class="secundario">Vista previa</button><button class="primario">Guardar cambios</button></div><p class="form-aviso" role="status"></p></form></section>`;
@@ -359,6 +376,7 @@ export function crearAdminSitio({ cliente, esAdmin, obtenerProductos }) {
     async actualizarAcceso() {
       raiz.hidden = !esAdmin();
       if (!esAdmin()) {
+        area='web';gestorDocumentos.cerrarSesion();documentosRaiz.hidden=true;
         generacion++;
         inicializado = false;
         sitio = null;
