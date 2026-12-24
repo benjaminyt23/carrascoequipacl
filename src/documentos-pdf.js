@@ -84,11 +84,6 @@ export async function generarPDFDocumento(datos,referencia='BORRADOR') {
     while(restantes.length){espacio(18);const n=Math.min(restantes.length,Math.floor((274-y-12)/3.8));if(n<1){nuevaPagina();continue;}rect(13,y,184,12+n*3.8);fuente(7,true,gris);pdf.text('OBSERVACIONES / CONDICIONES',16,y+5);fuente(8);pdf.text(restantes.splice(0,n),16,y+10);y+=14+n*3.8;}
   }
   if(guia){espacio(28);rect(13,y,184,25);fuente(8);pdf.text('Nombre de quien recibe: ______________________________________',17,y+8);pdf.text('RUT: __________________     Firma: __________________     Fecha: ______________',17,y+18);}
-  const paginas=pdf.getNumberOfPages();
-  for(let n=1;n<=paginas;n++){
-    pdf.setPage(n);fuente(7,false,gris);pdf.text('Documento interno. No es un documento tributario electrónico ni tiene folio SII.',13,290);
-    pdf.text(`${referencia} · Página ${n} de ${paginas}`,13,294);
-  }
   return pdf;
 }
 export async function descargarPDFDocumento(datos,referencia) {
