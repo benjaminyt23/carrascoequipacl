@@ -36,6 +36,8 @@ Los borradores sin guardar no reservan números. Si editas un documento ya numer
 
 ## Probarlo
 
+Si al descargar sale `Failed to fetch dynamically imported module`, una pestaña antigua puede estar buscando un archivo de un despliegue anterior. Guarda primero el documento y actualiza con Ctrl + F5. La nueva versión muestra **Guardar y actualizar el panel** cuando no puede cargar el generador; solo recarga después de guardar correctamente. Luego entra en Documentos, abre el documento desde el historial y vuelve a descargarlo. Si no hay conexión para guardar, no se recarga ni se descarta el formulario. `/admin` se sirve con `Cache-Control: no-store` para evitar reutilizar su HTML entre despliegues. No se debe ejecutar SQL por este error.
+
 Ejecuta `npm run dev`. En una cotización de prueba agrega dos unidades de $10.000: total $20.000 sin desglose, o $23.800 al agregar IVA. Guarda, descarga, abre otro documento y vuelve al anterior desde el historial. Prueba también la guía interna. Abre `/admin` en incógnito para comprobar que requiere iniciar sesión.
 
 Las pruebas automáticas verifican los cálculos, los PDF de varias páginas y que visitantes u otras cuentas no puedan leer ni escribir documentos. Estas pruebas usan una base local temporal y no tus clientes reales.
