@@ -16,7 +16,7 @@ export function mensajeErrorDocumentos(error) {
   if(error?.code==='42501') return 'Tu cuenta no tiene permiso para esta operación. Vuelve a iniciar sesión con tu cuenta administradora.';
   return mensaje||'No se pudo completar la operación. Comprueba tu conexión y vuelve a intentarlo.';
 }
-export const EMISOR_DOCUMENTOS={nombre:'MARIBEL ANDREA CHAVARRIA CABRERA',giro:'COMPRA Y VENTA E INSTALACIONES DE ALARMAS Y ACCESORIOS DE AUTO',direccion:'BALMACEDA 3275 - LA SERENA'};
+export const EMISOR_DOCUMENTOS={nombre:'MARIBEL ANDREA CHAVARRIA CABRERA',rut:'14.607.066-3',correo:'antoniocarrasco490@gmail.com',giro:'COMPRA Y VENTA E INSTALACIONES DE ALARMAS Y ACCESORIOS DE AUTO',direccion:'BALMACEDA 3275 - LA SERENA'};
 export function validarEmisor(datos={}) {
   const nombre=texto(datos.nombre,180);
   const normalizado=nombre.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
