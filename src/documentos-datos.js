@@ -1,7 +1,15 @@
 export const dineroDocumento=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n);
 const texto=(v,max=500)=>String(v??'').trim().slice(0,max);
+export async function solicitarNumeroDocumento(cliente) {
+  // No envía cliente, ítems, importes ni contenido del PDF.
+  const {data,error}=await cliente.rpc('reservar_numero_documento');
+  if(error)throw error;
+  if(!/^[1-9]\d*$/.test(String(data)))throw new Error('Supabase no devolvió un número de documento válido.');
+  return String(data);
+}
 export function mensajeErrorDocumentos(error) {
   const mensaje=String(error?.message||'');
+  if(error?.code==='PGRST202'||/reservar_numero_documento|Contador de documentos no configurado/.test(mensaje)) return 'Falta activar el contador. Ejecuta únicamente supabase/documentos-solo-contador.sql en SQL Editor; no se guardará el documento.';
   if(['42703','PGRST204'].includes(error?.code)&&/numero/i.test(mensaje)) return 'La numeración todavía no está activada en Supabase: falta la columna numero. Ejecuta únicamente supabase/numeracion-documentos.sql, completo, en SQL Editor.';
   if(['42P01','PGRST205'].includes(error?.code)&&/configuracion_documentos/i.test(mensaje)) return 'Falta la configuración privada del emisor en Supabase. La crea supabase/numeracion-documentos.sql. No necesitas repetir documentos-internos.sql.';
   if(['42P01','PGRST205'].includes(error?.code)&&/documentos_internos/i.test(mensaje)) return 'Todavía no existe el historial de documentos. Ejecuta documentos-internos.sql y después numeracion-documentos.sql en SQL Editor.';

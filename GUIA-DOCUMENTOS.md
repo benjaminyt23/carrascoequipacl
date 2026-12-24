@@ -1,57 +1,58 @@
-# Editar web y documentos internos
+# Cotizaciones y guías: solo PDF y contador
 
-El administrador tiene dos áreas: **Editar web**, que conserva productos y el constructor de páginas, y **Cotizaciones y documentos**. Ambas requieren tu usuario administrador. El botón Cerrar sesión sigue disponible en las dos áreas.
+## Qué se guarda
 
-## Un único paso en Supabase
+La versión actual **no guarda clientes, cotizaciones, guías, ítems ni PDF en Supabase**. El formulario existe solamente en la memoria de la pestaña. No usa localStorage ni sessionStorage para guardar documentos. El PDF se genera en tu navegador y se descarga a tu dispositivo.
 
-Si ya usas documentos, ejecuta solamente el archivo nuevo `supabase/numeracion-documentos.sql`, completo en **Supabase > SQL Editor > New query > Run**. No reemplaces datos ni UUID. Si es la primera instalación, ejecuta primero `supabase/documentos-internos.sql` y después `supabase/numeracion-documentos.sql`. Es necesario tener `administradores` configurada como antes.
+En Supabase solo se actualiza `contador_documentos.siguiente` mediante la función privada `reservar_numero_documento()`. La llamada no envía datos del cliente, productos, importes ni el contenido del PDF. Solo administradores autenticados pueden reservar números.
 
-La segunda migración agrega `numero` a `documentos_internos`, un contador privado en `contador_documentos` y el emisor privado en `configuracion_documentos`. No modifica productos, stock, imágenes, páginas ni sus políticas. Los datos del cliente, emisor e ítems siguen guardándose en JSON y se mantienen las políticas RLS del historial. No se agregan variables de entorno.
+El catálogo y la configuración pública del sitio siguen funcionando como antes. El documento puede copiar un producto y su precio actual sin modificar el catálogo ni descontar stock.
 
-## Crear y descargar
+## SQL que debes ejecutar ahora
 
-1. Entra a `/admin` con tu cuenta y selecciona **Cotizaciones y documentos**.
-2. Elige **Cotización** o **Guía de despacho interna**.
-3. Completa fecha y cliente; agrega RUT, contacto, destino y transporte cuando corresponda.
-4. Elige productos y pulsa **Agregar producto**. Se copian descripción y precio actual de Supabase. Puedes modificar el precio para el documento sin modificar el producto original. Para trabajos especiales usa **Agregar servicio / ítem manual**. Los servicios manuales no se crean en el catálogo.
-5. Ajusta cantidades enteras. Agrega condiciones, vigencia u observaciones. La cotización muestra total en CLP. Solo marca **Agregar IVA 19%** si ingresaste precios netos; por defecto no se vuelve a sumar IVA.
-6. Pulsa **Guardar documento**, después **Descargar PDF**. Sin guardar, o con modificaciones pendientes, el PDF se identifica como **BORRADOR**. La guía muestra cantidades, destino y espacio para firma; omite importes.
-7. En **Historial privado**, usa **Abrir** para editar o descargar otra copia. La lista muestra los últimos 100 documentos actualizados; la base conserva los anteriores. No existe eliminación en esta primera versión.
+1. Abre **supabase/documentos-solo-contador.sql**.
+2. Copia el archivo completo en **Supabase > SQL Editor > New query**.
+3. Pulsa **Run**. No reemplaces ningún UUID ni otro dato.
 
-El emisor inicial es **MARIBEL ANDREA CHAVARRIA CABRERA**, giro **COMPRA Y VENTA E INSTALACIONES DE ALARMAS Y ACCESORIOS DE AUTO**, dirección **BALMACEDA 3275 - LA SERENA**. Abre **Datos del negocio que aparecerán en el PDF** para revisar nombre, RUT, giro, dirección, correo, teléfono y URL del logo. El RUT no se completa automáticamente. Los contactos y logo pueden completarse desde la configuración del sitio si no hay otros guardados.
+No necesitas ejecutar nuevamente los SQL antiguos de documentos. La migración nueva conserva los documentos que ya existían, pero bloquea nuevas escrituras en `documentos_internos` y `configuracion_documentos`, incluso desde pestañas de versiones anteriores. No borra esos registros ni cambia las políticas de productos o páginas. El panel ya no muestra historial.
 
-Los cambios en esos campos se aplican al documento actual. **Guardar emisor para nuevos documentos** conserva los valores predeterminados en `configuracion_documentos`, sin modificar la web. Al abrir un documento antiguo cuyo emisor era la marca genérica Carrasco Equipamiento / Carrasco Equipa, se corrigen automáticamente nombre, giro y dirección a los de Maribel, conservando RUT, contacto y logo. Se indica que debes guardar la corrección; el número del documento no cambia. Los documentos con otra razón social específica se conservan. Para otros cambios puedes usar **Usar datos predeterminados de Maribel** y guardar.
+Si ya había números utilizados, el contador continúa desde el siguiente. En una instalación nueva comienza en **1**, después **2**, **3**… Volver a ejecutar este SQL no reinicia la serie. Solo es necesario mantener la tabla `administradores` que ya usa tu proyecto.
 
-El logo admite imágenes HTTPS PNG/JPEG/WEBP de hasta 5 MB cuyo servidor permita la descarga desde el navegador (CORS). Si no carga, aparece una marca textual CE. No se recorta el logo: conserva sus proporciones.
+## Cómo usarlo
 
-Al guardar queda una copia del emisor y sus datos; editar después la configuración del sitio no altera automáticamente documentos anteriores. Se guarda la URL del logo, no sus bytes: si se elimina la imagen externa, no podrá reproducirse al volver a descargar el PDF. El cliente puede tener giro, comuna y ciudad. Cada ítem tiene código opcional editable; no se completa automáticamente con el SKU interno del catálogo.
+1. Entra a `/admin` y abre **Cotizaciones y documentos**.
+2. Elige cotización o guía interna, completa fecha y cliente.
+3. Agrega productos del catálogo o ítems manuales; ajusta cantidades y precios.
+4. Completa destino, contacto, observaciones o condiciones cuando corresponda.
+5. Marca **Agregar IVA 19%** solo si los precios ingresados son netos. Por defecto no se suma de nuevo.
+6. Pulsa **Generar y descargar PDF** y comprueba tus descargas.
 
-El PDF usa un diseño comercial blanco con marco, identificación del negocio a la izquierda, recuadro rojo de documento y referencia a la derecha, ficha del cliente, tabla de código/descripción/cantidad/precio/valor, totales alineados y condiciones. Las páginas adicionales repiten la identificación y los títulos de la tabla. No incluye timbres electrónicos ni números del SII.
+No hay botón Guardar ni historial. Una descarga repetida del mismo formulario, sin cambios, conserva su número. Modificar el documento o pulsar **Nuevo documento** hace que se reserve un número nuevo en la siguiente descarga.
 
-Cada documento conserva su UUID técnico y tiene un número interno global: **0, 1, 2…**, compartido entre cotizaciones y guías. El número lo asigna Supabase al guardar por primera vez; editar o reabrir conserva el mismo número. La migración asigna números a los documentos anteriores según fecha de creación e ID, sin cambiar su contenido. Volver a ejecutar la migración no reinicia el contador ni sobrescribe el emisor personalizado.
+Al cerrar o actualizar la pestaña se pierde el formulario. El navegador muestra un aviso si hay cambios pendientes de descargar. Conserva los PDF descargados: no hay una copia del documento en el panel para recuperarlo.
 
-Los borradores sin guardar no reservan números. Si editas un documento ya numerado y descargas sin guardar, el PDF dice, por ejemplo, **0 · BORRADOR**. El contador no es un folio fiscal. Los PDF se generan en el navegador al descargarlos; no se guardan archivos PDF en Supabase Storage ni en GitHub. El historial guarda los datos para volver a generarlos. No se crean enlaces públicos a los datos de clientes.
+Los números reservados no se reutilizan. Si cancelas la descarga, se cierra la pestaña o falla la conexión después de reservar un número, puede quedar un salto en la serie. No se guardan identificadores de clientes ni documentos para hacer seguimiento de esas reservas.
 
-**Son documentos internos. Las guías no son DTE, no están conectadas al SII y no reemplazan documentos tributarios oficiales.** No se envían correos, mensajes ni documentos automáticamente. Tampoco se descuenta stock.
+## Emisor y diseño
 
-## Probarlo
+El emisor predeterminado sigue siendo **MARIBEL ANDREA CHAVARRIA CABRERA**, giro **COMPRA Y VENTA E INSTALACIONES DE ALARMAS Y ACCESORIOS DE AUTO**, dirección **BALMACEDA 3275 - LA SERENA**. El teléfono, correo y logo se completan desde la configuración pública del sitio cuando estén disponibles.
 
-Si al descargar sale `Failed to fetch dynamically imported module`, una pestaña antigua puede estar buscando un archivo de un despliegue anterior. Guarda primero el documento y actualiza con Ctrl + F5. La nueva versión muestra **Guardar y actualizar el panel** cuando no puede cargar el generador; solo recarga después de guardar correctamente. Luego entra en Documentos, abre el documento desde el historial y vuelve a descargarlo. Si no hay conexión para guardar, no se recarga ni se descarta el formulario. `/admin` se sirve con `Cache-Control: no-store` para evitar reutilizar su HTML entre despliegues. No se debe ejecutar SQL por este error.
+Puedes ajustar los campos del emisor para ese PDF; no se guardan en Supabase. El RUT del emisor es opcional. El logo usa una URL HTTPS PNG/JPEG/WEBP de hasta 5 MB; si no carga se muestra la marca textual CE. El PDF mantiene recuadros, tabla, totales y condiciones. No incluye el texto ni la numeración de página que se retiraron del pie.
 
-Ejecuta `npm run dev`. En una cotización de prueba agrega dos unidades de $10.000: total $20.000 sin desglose, o $23.800 al agregar IVA. Guarda, descarga, abre otro documento y vuelve al anterior desde el historial. Prueba también la guía interna. Abre `/admin` en incógnito para comprobar que requiere iniciar sesión.
+Las guías siguen siendo documentos internos; no se conectan al SII ni se emiten DTE. No se envían mensajes, correos ni archivos automáticamente.
 
-Las pruebas automáticas verifican los cálculos, los PDF de varias páginas y que visitantes u otras cuentas no puedan leer ni escribir documentos. Estas pruebas usan una base local temporal y no tus clientes reales.
+## Comprobaciones
 
-## Archivos
+Las pruebas verifican que la llamada al servidor no envíe contenido del documento, que el contador solo permita administradores, que no se guarden documentos nuevos y que los datos anteriores permanezcan intactos. También se verifican cálculos y generación de PDF. Las pruebas usan bases locales temporales.
 
-- `src/documentos-admin.js`: formulario e historial.
-- `src/documentos-datos.js`: validaciones y cálculos.
-- `src/documentos-pdf.js`: diseño y descarga del PDF.
-- `src/sitio-admin.js`: separación de áreas.
-- `src/identidad.css`: diseño adaptable del formulario.
-- `supabase/documentos-internos.sql`: tabla privada y RLS.
-- `tests/documentos.test.js`: cálculos, PDF y permisos.
-- `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`: dependencia jsPDF y configuración de instalación.
-- `.gitignore`: excluye PDF e imágenes temporales de las comprobaciones.
+Para verlo localmente: `npm run dev`, entra a `/admin` y genera una cotización de prueba. Al abrir la sección ya no se consultan las tablas del historial ni la configuración privada del emisor.
 
-Se instaló `jspdf`, que se carga al generar el PDF, sin añadirlo a la carga inicial del catálogo público. No se habilitaron scripts de instalación de core-js; no son necesarios para generar estos documentos.
+## Archivos de esta versión
+
+- `src/documentos-admin.js`: formulario local y descarga, sin historial ni guardado.
+- `src/documentos-datos.js`: cálculos, emisor y llamada al contador sin datos del documento.
+- `src/documentos-pdf.js`: PDF cargado con el administrador, sin descarga tardía del módulo al pulsar el botón.
+- `supabase/documentos-solo-contador.sql`: contador privado, RPC y bloqueo de escrituras antiguas.
+- `tests/documentos-solo-contador.test.js`: privacidad y permisos del nuevo flujo.
+
+Los SQL de versiones anteriores se conservan como referencia. No hay dependencias ni variables de entorno nuevas.

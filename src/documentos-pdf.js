@@ -1,4 +1,5 @@
 import { validarDocumento, dineroDocumento as dinero } from './documentos-datos.js';
+import { jsPDF } from 'jspdf';
 
 // El logo es opcional: solo imágenes HTTPS, sin enviar credenciales al proveedor.
 async function leerLogo(url) {
@@ -16,8 +17,9 @@ async function leerLogo(url) {
 
 export async function generarPDFDocumento(datos,referencia='BORRADOR') {
   const d=validarDocumento(datos),guia=d.tipo==='guia';
-  const {jsPDF}=await import('jspdf');
   const pdf=new jsPDF({unit:'mm',format:'a4'}),logo=await leerLogo(d.emisor.logo);
+  // Puede reservarse el número después de validar el documento y preparar el logo.
+  if(typeof referencia==='function')referencia=await referencia();
   const rojo=[204,34,45],tinta=[29,33,40],gris=[101,107,116];
   const limpiar=t=>String(t??'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/[^\u0020-\u00ff€]/g,'');
   const fecha=d.fecha.split('-').reverse().join('/');
