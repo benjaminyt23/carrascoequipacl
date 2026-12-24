@@ -1,5 +1,14 @@
 export const dineroDocumento=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(n);
 const texto=(v,max=500)=>String(v??'').trim().slice(0,max);
+export const EMISOR_DOCUMENTOS={nombre:'MARIBEL ANDREA CHAVARRIA CABRERA',giro:'COMPRA Y VENTA E INSTALACIONES DE ALARMAS Y ACCESORIOS DE AUTO',direccion:'BALMACEDA 3275 - LA SERENA'};
+export function validarEmisor(datos={}) {
+  return {nombre:texto(datos.nombre,180)||EMISOR_DOCUMENTOS.nombre,rut:texto(datos.rut,30),giro:texto(datos.giro,180),logo:texto(datos.logo,2000),direccion:texto(datos.direccion,300),telefono:texto(datos.telefono,60),correo:texto(datos.correo,180)};
+}
+export function emisorPredeterminado(sitio={},guardado={}) {return validarEmisor({telefono:sitio.telefono,correo:sitio.correo,logo:sitio.logo,...EMISOR_DOCUMENTOS,...guardado});}
+export function referenciaDocumento(numero,borrador=false) {
+  if(numero===null||numero===undefined||!/^(0|[1-9]\d*)$/.test(String(numero))) return 'BORRADOR';
+  return String(numero)+(borrador?' · BORRADOR':'');
+}
 export function validarDocumento(datos) {
   if(!['cotizacion','guia'].includes(datos.tipo)) throw new Error('Selecciona el tipo de documento.');
   if(!/^\d{4}-\d{2}-\d{2}$/.test(datos.fecha)||!Number.isFinite(Date.parse(datos.fecha))||new Date(datos.fecha).toISOString().slice(0,10)!==datos.fecha) throw new Error('Completa una fecha válida.');
@@ -15,5 +24,5 @@ export function validarDocumento(datos) {
   if(!Number.isSafeInteger(subtotal)||subtotal>1000000000000) throw new Error('El total excede el máximo permitido.');
   const iva=datos.tipo==='cotizacion'&&datos.agregar_iva===true?Math.round(subtotal*.19):0;
   return {tipo:datos.tipo,fecha:datos.fecha,cliente,rut:texto(datos.rut,30),giro:texto(datos.giro,180),comuna:texto(datos.comuna,100),ciudad:texto(datos.ciudad,100),correo:texto(datos.correo,180),telefono:texto(datos.telefono,60),direccion:texto(datos.direccion,300),referencia:texto(datos.referencia,100),transporte:texto(datos.transporte,180),observaciones:texto(datos.observaciones,2500),items,agregar_iva:datos.tipo==='cotizacion'&&datos.agregar_iva===true,subtotal,iva,total:subtotal+iva,
-    emisor:{nombre:texto(datos.emisor?.nombre,180)||'Carrasco Equipamiento',rut:texto(datos.emisor?.rut,30),giro:texto(datos.emisor?.giro,180),logo:texto(datos.emisor?.logo,2000),direccion:texto(datos.emisor?.direccion,300),telefono:texto(datos.emisor?.telefono,60),correo:texto(datos.emisor?.correo,180)}};
+    emisor:validarEmisor(datos.emisor)};
 }

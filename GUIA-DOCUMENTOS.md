@@ -4,9 +4,9 @@ El administrador tiene dos áreas: **Editar web**, que conserva productos y el c
 
 ## Un único paso en Supabase
 
-Abre `supabase/documentos-internos.sql`, copia todo en **Supabase > SQL Editor > New query** y pulsa **Run**. No tienes que reemplazar ningún UUID. Es necesario tener la tabla `administradores` configurada como antes.
+Si ya usas documentos, ejecuta solamente el archivo nuevo `supabase/numeracion-documentos.sql`, completo en **Supabase > SQL Editor > New query > Run**. No reemplaces datos ni UUID. Si es la primera instalación, ejecuta primero `supabase/documentos-internos.sql` y después `supabase/numeracion-documentos.sql`. Es necesario tener `administradores` configurada como antes.
 
-Se crea `documentos_internos` con `id`, `tipo`, `datos`, `created_at` y `updated_at`. Los datos del cliente, emisor e ítems se guardan en JSON. Sus políticas RLS permiten acceder solo a administradores autenticados. No modifica productos, stock, imágenes, páginas ni las políticas existentes. No se agregan variables de entorno.
+La segunda migración agrega `numero` a `documentos_internos`, un contador privado en `contador_documentos` y el emisor privado en `configuracion_documentos`. No modifica productos, stock, imágenes, páginas ni sus políticas. Los datos del cliente, emisor e ítems siguen guardándose en JSON y se mantienen las políticas RLS del historial. No se agregan variables de entorno.
 
 ## Crear y descargar
 
@@ -18,13 +18,19 @@ Se crea `documentos_internos` con `id`, `tipo`, `datos`, `created_at` y `updated
 6. Pulsa **Guardar documento**, después **Descargar PDF**. Sin guardar, o con modificaciones pendientes, el PDF se identifica como **BORRADOR**. La guía muestra cantidades, destino y espacio para firma; omite importes.
 7. En **Historial privado**, usa **Abrir** para editar o descargar otra copia. La lista muestra los últimos 100 documentos actualizados; la base conserva los anteriores. No existe eliminación en esta primera versión.
 
-El emisor se completa desde Configuración del sitio al preparar un documento nuevo. Abre **Datos del negocio que aparecerán en el PDF** para revisar nombre, RUT, giro, dirección, correo, teléfono y URL del logo. Los cambios se aplican a ese documento; no modifican la web. El logo admite imágenes HTTPS PNG/JPEG/WEBP de hasta 5 MB cuyo servidor permita la descarga desde el navegador (CORS). Si no carga, aparece una marca textual CE. No se recorta el logo: conserva sus proporciones.
+El emisor inicial es **MARIBEL ANDREA CHAVARRIA CABRERA**, giro **COMPRA Y VENTA E INSTALACIONES DE ALARMAS Y ACCESORIOS DE AUTO**, dirección **BALMACEDA 3275 - LA SERENA**. Abre **Datos del negocio que aparecerán en el PDF** para revisar nombre, RUT, giro, dirección, correo, teléfono y URL del logo. El RUT no se completa automáticamente. Los contactos y logo pueden completarse desde la configuración del sitio si no hay otros guardados.
+
+Los cambios en esos campos se aplican al documento actual. **Guardar emisor para nuevos documentos** conserva los valores predeterminados en `configuracion_documentos`, sin modificar la web. Un documento anterior mantiene su copia: para reemplazarla, ábrelo, pulsa **Usar datos predeterminados de Maribel** y guarda el documento.
+
+El logo admite imágenes HTTPS PNG/JPEG/WEBP de hasta 5 MB cuyo servidor permita la descarga desde el navegador (CORS). Si no carga, aparece una marca textual CE. No se recorta el logo: conserva sus proporciones.
 
 Al guardar queda una copia del emisor y sus datos; editar después la configuración del sitio no altera automáticamente documentos anteriores. Se guarda la URL del logo, no sus bytes: si se elimina la imagen externa, no podrá reproducirse al volver a descargar el PDF. El cliente puede tener giro, comuna y ciudad. Cada ítem tiene código opcional editable; no se completa automáticamente con el SKU interno del catálogo.
 
 El PDF usa un diseño comercial blanco con marco, identificación del negocio a la izquierda, recuadro rojo de documento y referencia a la derecha, ficha del cliente, tabla de código/descripción/cantidad/precio/valor, totales alineados y condiciones. Las páginas adicionales repiten la identificación y los títulos de la tabla. No incluye timbres electrónicos ni números del SII.
 
-Cada documento tiene un UUID y una referencia interna abreviada, no un folio fiscal. Los PDF se generan en el navegador al descargarlos; no se guardan archivos PDF en Supabase Storage ni en GitHub. El historial guarda los datos para volver a generarlos. No se crean enlaces públicos a los datos de clientes.
+Cada documento conserva su UUID técnico y tiene un número interno global: **0, 1, 2…**, compartido entre cotizaciones y guías. El número lo asigna Supabase al guardar por primera vez; editar o reabrir conserva el mismo número. La migración asigna números a los documentos anteriores según fecha de creación e ID, sin cambiar su contenido. Volver a ejecutar la migración no reinicia el contador ni sobrescribe el emisor personalizado.
+
+Los borradores sin guardar no reservan números. Si editas un documento ya numerado y descargas sin guardar, el PDF dice, por ejemplo, **0 · BORRADOR**. El contador no es un folio fiscal. Los PDF se generan en el navegador al descargarlos; no se guardan archivos PDF en Supabase Storage ni en GitHub. El historial guarda los datos para volver a generarlos. No se crean enlaces públicos a los datos de clientes.
 
 **Son documentos internos. Las guías no son DTE, no están conectadas al SII y no reemplazan documentos tributarios oficiales.** No se envían correos, mensajes ni documentos automáticamente. Tampoco se descuenta stock.
 
